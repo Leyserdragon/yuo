@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfumeria doña Su</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <h1>Aprobecha y compra nos <br>quesdan pocas unidasdes</h1>
+    
+    <!-- Botón del carrito flotante -->
+    <div class="cart-icon" id="cartIcon">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="cart-count" id="cartCount">0</span>
+    </div>
+    <!-- Botón admin -->
+    <div class="admin-icon" id="adminBtn" title="Modo Admin">
+        <i class="fas fa-user-shield"></i>
+    </div>
+
+    <!-- Sección de productos (renderizada dinámicamente por script.js) -->
+    <section id="productsSection">
+        <!-- Productos cargados desde la API o localStorage -->
+    </section>
+
+    <!-- Admin login modal -->
+    <div class="admin-login-modal" id="adminLoginModal">
+        <div class="admin-login-content">
+            <h3>Acceso Admin</h3>
+            <button class="close-admin-login">&times;</button>
+            <p>Introduce la contraseña para entrar al modo administrador.</p>
+            <input type="password" id="adminPassword" placeholder="Contraseña">
+            <button id="adminLoginSubmit">Entrar</button>
+        </div>
+    </div>
+
+    <!-- Admin panel modal -->
+    <div class="admin-panel-modal" id="adminPanelModal">
+        <div class="admin-panel-content">
+            <div class="admin-panel-header">
+                <h3>Panel Admin</h3>
+                <button class="close-admin-panel">&times;</button>
+            </div>
+
+            <div id="adminProductList">
+                <!-- Lista de productos editable se genera aquí -->
+            </div>
+
+            <hr>
+            <h4>Añadir nuevo producto</h4>
+            <form id="adminAddForm">
+                <input type="text" id="newName" placeholder="Nombre" required>
+                <input type="number" id="newPrice" placeholder="Precio" step="0.01" required>
+                <input type="number" id="newStock" placeholder="Cantidad disponible" required>
+                <input type="file" id="newImage" accept="image/*">
+                <button type="submit">Agregar producto</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal del Carrito -->
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h2><i class="fas fa-shopping-cart"></i> Tu Carrito</h2>
+                <button class="close-cart">&times;</button>
+            </div>
+            <div class="cart-items" id="cartItems">
+                <!-- Los items del carrito se agregarán aquí dinámicamente -->
+            </div>
+            <div class="cart-summary">
+                <p>Total: <span id="cartTotal">$0.00</span></p>
+                <div class="cart-actions">
+                    <button class="btn-clear" id="clearCart">Vaciar Carrito</button>
+                    <button class="btn-checkout" id="checkoutBtn">Proceder a Comprar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Checkout -->
+    <div class="checkout-modal" id="checkoutModal">
+        <div class="checkout-content">
+            <div class="checkout-header">
+                <h2><i class="fas fa-truck"></i> Información de Envío</h2>
+                <button class="close-checkout">&times;</button>
+            </div>
+            <form id="checkoutForm">
+                <div class="form-group">
+                    <label for="customerName"><i class="fas fa-user"></i> Nombre Completo:</label>
+                    <input type="text" id="customerName" required placeholder="Ej: Juan Pérez">
+                </div>
+                
+                <div class="form-group">
+                    <label for="customerPhone"><i class="fas fa-phone"></i> Número de Teléfono:</label>
+                    <input type="tel" id="customerPhone" required placeholder="Ej: 555-1234567">
+                </div>
+                
+                <div class="form-group">
+                    <label for="customerAddress"><i class="fas fa-map-marker-alt"></i> Dirección de Entrega:</label>
+                    <textarea id="customerAddress" rows="3" required placeholder="Calle, número, colonia, ciudad, código postal"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="customerNotes"><i class="fas fa-sticky-note"></i> Notas adicionales:</label>
+                    <textarea id="customerNotes" rows="2" placeholder="Instrucciones especiales para la entrega"></textarea>
+                </div>
+                
+                <div class="checkout-summary">
+                    <h3>Resumen del Pedido</h3>
+                    <div id="orderSummary">
+                        <!-- Resumen del pedido se generará aquí -->
+                    </div>
+                    <p class="total-checkout">Total a pagar: <span id="checkoutTotal">$0.00</span></p>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-back" id="backToCart">
+                        <i class="fas fa-arrow-left"></i> Volver al Carrito
+                    </button>
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-paper-plane"></i> Enviar Pedido por WhatsApp
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <audio id="bg-audio" loop playsinline style="display:none">
+        <source src="Mariah Carey - All I Want for Christmas Is You (Make My Wish Come True Edition).mp3" type="audio/mpeg">
+    </audio>
+    
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+    <script>
+        window.addEventListener('load', function(){
+            const audio = document.getElementById('bg-audio');
+            audio.volume = 0.85;
+            audio.play().catch(() => {
+                console.log('Autoplay bloqueado; se requiere interacción de usuario para iniciar el audio.');
+                const btn = document.createElement('button');
+                btn.textContent = 'Tocar música navideña';
+                btn.style.cssText = 'position:fixed;bottom:16px;right:16px;padding:8px 12px;border-radius:8px;background:#c22;color:#fff;border:none;box-shadow:0 3px 10px rgba(0,0,0,.3);z-index:9999;font-weight:600;';
+                btn.addEventListener('click', function(){ audio.play(); btn.remove(); });
+                document.body.appendChild(btn);
+            });
+        });
+    </script>
+</body>
+</html>
